@@ -1,0 +1,55 @@
+public class PlayerStatus
+{
+    public bool WearingMask;
+    public bool WearingGloves;
+    public string LicensePlate;
+    public string ClothesId;
+    public string HairId;
+    public string VoiceId;
+
+    public int WantedLevel;
+    public bool HasActiveWarrant;
+}
+
+public class CrimeSystem
+{
+    public void OnCrimeCommitted(PlayerStatus player, CrimeType crime, CrimeScene scene)
+    {
+        bool faceSeen = scene.HasCameras && !player.WearingMask;
+        bool fingerprintsLeft = scene.CanLeavePrints && !player.WearingGloves;
+        bool plateSeen = scene.CanSeeLicensePlate && !string.IsNullOrEmpty(player.LicensePlate);
+
+        int suspicion = 0;
+
+        if (faceSeen)          suspicion += 50;
+        if (fingerprintsLeft)  suspicion += 40;
+        if (plateSeen)         suspicion += 30;
+
+        // Repeat look = easier ID
+        if (scene.WitnessesSawClothes(player.ClothesId)) suspicion += 20;
+        if (scene.WitnessesHeardVoice(player.VoiceId))   suspicion += 15;
+
+        player.WantedLevel += suspicion / 20;
+
+        if (player.WantedLevel >= 5)
+            player.HasActiveWarrant = true;
+    }
+}
+
+public class CrimeScene
+{
+    public bool HasCameras;
+    public bool CanLeavePrints;
+    public bool CanSeeLicensePlate;
+
+    public bool WitnessesSawClothes(string clothesId) { /* logic */ return true; }
+    public bool WitnessesHeardVoice(string voiceId)   { /* logic */ return true; }
+}
+
+public enum CrimeType
+{
+    Robbery,
+    Murder,
+    Theft,
+    Vandalism
+}
